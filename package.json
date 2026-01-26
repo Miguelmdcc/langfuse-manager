@@ -1,8 +1,13 @@
 {
   "name": "langfuse-manager",
   "displayName": "Langfuse Manager",
+  "publisher": "Miguelmdcc",
   "description": "Gerenciador de prompts local",
   "version": "0.0.1",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Miguelmdcc/langfuse-manager"
+  },
   "engines": {
     "vscode": "^1.80.0"
   },
