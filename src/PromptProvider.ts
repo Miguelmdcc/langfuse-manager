@@ -75,8 +75,8 @@ export class LangfusePromptsProvider implements vscode.TreeDataProvider<PromptIt
                         if (Array.isArray(p.labels)) {
                             p.labels.forEach((l: string) => labelsSet.add(l));
                         }
-                        if (typeof p.version === 'number') {
-                            versionsSet.add(p.version);
+                        if (p.version !== undefined && p.version !== null) {
+                            versionsSet.add(Number(p.version));
                         }
                         if (p.type) promptType = p.type;
                     }

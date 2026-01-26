@@ -7,12 +7,10 @@ export async function activate(context: vscode.ExtensionContext) {
     
     // 1. Instancia o Provider da lista
     const promptsProvider = new LangfusePromptsProvider(context.secrets);
-    vscode.window.registerTreeDataProvider(
+    context.subscriptions.push(vscode.window.registerTreeDataProvider(
         'langfuse-prompts-list',
         promptsProvider
-    );
-
-    // 2. Instancia o Details Provider (Sidebar)
+    ));    // 2. Instancia o Details Provider (Sidebar)
     const detailsProvider = new PromptDetailsProvider(context.extensionUri, context.secrets);
     context.subscriptions.push(
         vscode.window.registerWebviewViewProvider(
@@ -29,15 +27,15 @@ export async function activate(context: vscode.ExtensionContext) {
     );
 
     // 4. Comando de Refresh
-    vscode.commands.registerCommand('langfuseManager.refreshEntry', () => {
+    context.subscriptions.push(vscode.commands.registerCommand('langfuseManager.refreshEntry', () => {
         promptsProvider.refresh();
-    });
+    }));
 
     // 5. Comando para abrir o visualizador de prompt na sidebar
-    vscode.commands.registerCommand('langfuseManager.openPrompt', async (promptName: string, selection?: { value: string | number, kind: 'label' | 'version' }) => {
+    context.subscriptions.push(vscode.commands.registerCommand('langfuseManager.openPrompt', async (promptName: string, selection?: { value: string | number, kind: 'label' | 'version' }) => {
         await vscode.commands.executeCommand('langfuse-prompt-details.focus');
         detailsProvider.showPrompt(promptName, selection);
-    });
+    }));
 }
 
 export function deactivate() {}

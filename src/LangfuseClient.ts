@@ -39,7 +39,7 @@ export class LangfuseClient {
         // Adiciona query params
         const params = new URLSearchParams();
         
-        if (version) {
+        if (version !== undefined && version !== null) {
             params.append('version', version.toString());
         } else if (label && label !== 'latest') {
             // Se tiver label (e não for 'latest' explícito, embora a API aceite), manda

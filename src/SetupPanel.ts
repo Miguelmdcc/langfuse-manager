@@ -68,9 +68,8 @@ export class SetupPanel {
 
     public dispose() {
         SetupPanel.currentPanel = undefined;
-        this._panel.dispose();
+        // Panel is already disposed when called from onDidDispose
     }
-
     private _getHtmlForWebview() {
         return `<!DOCTYPE html>
         <html lang="pt-BR">

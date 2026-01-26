@@ -246,8 +246,9 @@ export class PromptDetailsProvider implements vscode.WebviewViewProvider {
     }
 
     private showError(error: any) {
+        const message = error instanceof Error ? error.message : String(error);
         if (this._view) {
-            this._view.webview.html = `<html><body style="padding:10px; color:red;">Erro: ${error}</body></html>`;
+            this._view.webview.html = `<html><body style="padding:10px; color:red;">Erro: ${this.escapeHtml(message)}</body></html>`;
         }
     }
 
