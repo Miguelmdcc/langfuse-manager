@@ -28,20 +28,23 @@
         {
           "id": "langfuse-prompts-list",
           "name": "Meus Prompts"
+        },
+        {
+          "id": "langfuse-prompt-details",
+          "name": "Detalhes",
+          "type": "webview"
         }
       ]
     },
+    "viewsWelcome": [
+      {
+        "view": "langfuse-prompts-list",
+        "contents": "Nenhuma chave configurada.\n[Configurar Langfuse](command:langfuseManager.configure)"
+      }
+    ],
     "configuration": {
       "title": "Langfuse Manager",
       "properties": {
-        "langfuseManager.publicKey": {
-          "type": "string",
-          "description": "Sua Public Key do Langfuse"
-        },
-        "langfuseManager.secretKey": {
-          "type": "string",
-          "description": "Sua Secret Key do Langfuse"
-        },
         "langfuseManager.baseUrl": {
           "type": "string",
           "default": "https://cloud.langfuse.com",

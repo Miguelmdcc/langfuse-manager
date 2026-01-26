@@ -1,38 +1,43 @@
 import * as vscode from 'vscode';
 import { LangfusePromptsProvider } from './PromptProvider';
-import { SetupPanel } from './SetupPanel'; // <--- Importe a classe nova
+import { SetupPanel } from './SetupPanel';
+import { PromptDetailsProvider } from './PromptDetailsProvider';
 
-export function activate(context: vscode.ExtensionContext) {
+export async function activate(context: vscode.ExtensionContext) {
     
     // 1. Instancia o Provider da lista
-    const promptsProvider = new LangfusePromptsProvider();
+    const promptsProvider = new LangfusePromptsProvider(context.secrets);
     vscode.window.registerTreeDataProvider(
         'langfuse-prompts-list',
         promptsProvider
     );
 
-    // 2. Comando para abrir a tela de configuração manualmente (se o user quiser mudar a chave depois)
+    // 2. Instancia o Details Provider (Sidebar)
+    const detailsProvider = new PromptDetailsProvider(context.extensionUri, context.secrets);
+    context.subscriptions.push(
+        vscode.window.registerWebviewViewProvider(
+            PromptDetailsProvider.viewType,
+            detailsProvider
+        )
+    );
+
+    // 3. Comando para abrir a tela de configuração
     context.subscriptions.push(
         vscode.commands.registerCommand('langfuseManager.configure', () => {
-            SetupPanel.createOrShow(context.extensionUri);
+            SetupPanel.createOrShow(context.extensionUri, context.secrets);
         })
     );
 
-    // 3. Comando de Refresh
+    // 4. Comando de Refresh
     vscode.commands.registerCommand('langfuseManager.refreshEntry', () => {
         promptsProvider.refresh();
     });
 
-    // === LÓGICA DE VERIFICAÇÃO INICIAL ===
-    const config = vscode.workspace.getConfiguration('langfuseManager');
-    const pk = config.get<string>('publicKey');
-    const sk = config.get<string>('secretKey');
-
-    // Se faltar alguma chave, abre a tela de setup automaticamente
-    if (!pk || !sk || pk === "" || sk === "") {
-        vscode.window.showInformationMessage('Bem-vindo ao Langfuse Manager! Por favor, configure suas chaves.');
-        SetupPanel.createOrShow(context.extensionUri);
-    }
+    // 5. Comando para abrir o visualizador de prompt na sidebar
+    vscode.commands.registerCommand('langfuseManager.openPrompt', async (promptName: string, selection?: { value: string | number, kind: 'label' | 'version' }) => {
+        await vscode.commands.executeCommand('langfuse-prompt-details.focus');
+        detailsProvider.showPrompt(promptName, selection);
+    });
 }
 
 export function deactivate() {}

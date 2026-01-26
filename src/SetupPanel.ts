@@ -7,7 +7,7 @@ export class SetupPanel {
     private readonly _panel: vscode.WebviewPanel;
     private readonly _extensionUri: vscode.Uri;
 
-    public static createOrShow(extensionUri: vscode.Uri) {
+    public static createOrShow(extensionUri: vscode.Uri, secretStorage: vscode.SecretStorage) {
         const column = vscode.window.activeTextEditor
             ? vscode.ViewColumn.One
             : undefined;
@@ -29,10 +29,10 @@ export class SetupPanel {
             }
         );
 
-        SetupPanel.currentPanel = new SetupPanel(panel, extensionUri);
+        SetupPanel.currentPanel = new SetupPanel(panel, extensionUri, secretStorage);
     }
 
-    private constructor(panel: vscode.WebviewPanel, extensionUri: vscode.Uri) {
+    private constructor(panel: vscode.WebviewPanel, extensionUri: vscode.Uri, private secretStorage: vscode.SecretStorage) {
         this._panel = panel;
         this._extensionUri = extensionUri;
 
@@ -59,11 +59,9 @@ export class SetupPanel {
     }
 
     private async saveSettings(pk: string, sk: string) {
-        const config = vscode.workspace.getConfiguration('langfuseManager');
-        
-        // Limpa antes de salvar
-        await config.update('publicKey', pk.trim(), vscode.ConfigurationTarget.Global);
-        await config.update('secretKey', sk.trim(), vscode.ConfigurationTarget.Global);
+        // Salva no SecretStorage (Cofre seguro)
+        await this.secretStorage.store('langfuse.publicKey', pk.trim());
+        await this.secretStorage.store('langfuse.secretKey', sk.trim());
         
         vscode.commands.executeCommand('langfuseManager.refreshEntry');
     }
