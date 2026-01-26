@@ -89,7 +89,9 @@ export class LangfuseClient {
              headers: { 'Authorization': this.authHeader }
          });
          
-         if (!response.ok) throw new Error(response.statusText);
+         if (!response.ok) {
+             throw new Error(response.statusText);
+         }
          
          const json: any = await response.json();
          const data = json.data || [];

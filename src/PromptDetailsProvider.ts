@@ -52,7 +52,7 @@ export class PromptDetailsProvider implements vscode.WebviewViewProvider {
         const pk = await this._secretStorage.get('langfuse.publicKey');
         const sk = await this._secretStorage.get('langfuse.secretKey');
         const config = vscode.workspace.getConfiguration('langfuseManager');
-        const baseUrl = config.get<string>('baseUrl')?.trim() || 'https://cloud.langfuse.com';
+        const baseUrl = config.get<string>('baseUrl')?.trim() || 'https://us.cloud.langfuse.com';
 
         if (!pk || !sk) {
             throw new Error("Chaves não configuradas");
@@ -118,9 +118,13 @@ export class PromptDetailsProvider implements vscode.WebviewViewProvider {
                 let target = initialSelection || { value: 'production', kind: 'label' };
                 // Se initialSelection for undefined, tenta achar na lista de labels que acabamos de pegar
                 if (!initialSelection && labelsSet.size > 0) {
-                    if (labelsSet.has('production')) target = { value: 'production', kind: 'label' };
-                    else if (labelsSet.has('latest')) target = { value: 'latest', kind: 'label' };
-                    else target = { value: Array.from(labelsSet)[0], kind: 'label' };
+                    if (labelsSet.has('production')) {
+                        target = { value: 'production', kind: 'label' };
+                    } else if (labelsSet.has('latest')) {
+                        target = { value: 'latest', kind: 'label' };
+                    } else {
+                        target = { value: Array.from(labelsSet)[0], kind: 'label' };
+                    }
                 }
                 
                 // Carrega o conteúdo para popular _currentVersionData e descobrir o número da versão
@@ -190,7 +194,7 @@ export class PromptDetailsProvider implements vscode.WebviewViewProvider {
 
             if (initialSelection) {
                 // Se o usuário clicou em algo específico na árvore
-                const foundIndex = this._optionsList.findIndex(o => o.kind === initialSelection.kind && o.value == initialSelection.value);
+                const foundIndex = this._optionsList.findIndex(o => o.kind === initialSelection.kind && o.value === initialSelection.value);
                 if (foundIndex >= 0) {
                     this._selectedOptionIndex = foundIndex;
                 }

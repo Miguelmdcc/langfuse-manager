@@ -89,7 +89,9 @@ export class LangfusePromptsProvider implements vscode.TreeDataProvider<PromptIt
                         if (p.version !== undefined && p.version !== null) {
                             versionsSet.add(Number(p.version));
                         }
-                        if (p.type) promptType = p.type;
+                        if (p.type) {
+                        promptType = p.type;
+                    }
                     }
                 });
 
@@ -184,7 +186,7 @@ export class LangfusePromptsProvider implements vscode.TreeDataProvider<PromptIt
     // Método auxiliar para buscar na API
     private async fetchPrompts(pk: string, sk: string, nameFilter?: string): Promise<any[]> {
         const config = vscode.workspace.getConfiguration('langfuseManager');
-        const baseUrl = config.get<string>('baseUrl')?.trim() || 'https://cloud.langfuse.com';
+        const baseUrl = config.get<string>('baseUrl')?.trim() || 'https://us.cloud.langfuse.com';
 
         const auth = Buffer.from(`${pk}:${sk}`).toString('base64');
         
