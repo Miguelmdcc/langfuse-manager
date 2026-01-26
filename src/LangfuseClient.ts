@@ -21,7 +21,7 @@ export class LangfuseClient {
     private authHeader: string;
 
     constructor(config: LangfuseConfig) {
-        this.baseUrl = config.baseUrl?.replace(/\/$/, '') || 'https://cloud.langfuse.com';
+        this.baseUrl = config.baseUrl?.replace(/\/$/, '') || 'https://us.cloud.langfuse.com';
         this.authHeader = 'Basic ' + Buffer.from(`${config.publicKey}:${config.secretKey}`).toString('base64');
     }
 

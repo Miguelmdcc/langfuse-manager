@@ -138,10 +138,17 @@ export class PromptDetailsProvider implements vscode.WebviewViewProvider {
                     versionsSet.add(currentVersion);
                 }
                 
-                // Estratégia de Force Discovery: Adiciona versões anteriores como tentativas
+                // Estratégia de Force Discovery com Verificação: Checa se versões anteriores existem na API
                 for (let v = currentVersion - 1; v >= 1; v--) {
                     if (!versionsSet.has(v)) {
-                         versionsSet.add(v);
+                         try {
+                             // Tenta buscar a versão para confirmar existência
+                             await client.getPrompt(promptName, { version: v });
+                             versionsSet.add(v);
+                         } catch (e) {
+                             // Ignora versão inexistente (404) ou erro de conexão
+                             console.log(`[Langfuse] Versão ${v} de ${promptName} não confirmada:`, e);
+                         }
                     }
                 }
             }
@@ -237,12 +244,22 @@ export class PromptDetailsProvider implements vscode.WebviewViewProvider {
     }
 
     private async switchOption(index: number) {
+        // Validação de índice e estado
+        if (index < 0 || index >= this._optionsList.length) {
+            console.error(`Índice inválido em switchOption: ${index}`);
+            return;
+        }
+        if (!this._currentPromptName) {
+            console.error('Nome do prompt não definido em switchOption');
+            return;
+        }
+
         this._selectedOptionIndex = index;
         const option = this._optionsList[index];
         if (this._view) {
             this._view.webview.postMessage({ command: 'loading' }); 
         }
-        await this.loadOptionContent(this._currentPromptName!, option);
+        await this.loadOptionContent(this._currentPromptName, option);
     }
 
     private showError(error: any) {
@@ -389,7 +406,7 @@ export class PromptDetailsProvider implements vscode.WebviewViewProvider {
         <body>
             <div class="header">
                 <div style="margin-bottom: 5px;">
-                    <strong>${this._currentPromptName}</strong>
+                    <strong>${this.escapeHtml(this._currentPromptName || '')}</strong>
                     <span class="label-badge ${badgeClass}">${currentOption.label}</span>
                     ${currentOption.kind === 'label' ? `<span style="opacity:0.6; font-size:0.8em; margin-left:5px;">(${currentVersionNum})</span>` : ''}
                 </div>

@@ -15,7 +15,8 @@
     "Other"
   ],
   "activationEvents": [
-    "*"
+    "onView:langfuse-prompts-list",
+    "onView:langfuse-prompt-details"
   ],
   "main": "./out/extension.js",
   "contributes": {
@@ -52,7 +53,7 @@
       "properties": {
         "langfuseManager.baseUrl": {
           "type": "string",
-          "default": "https://cloud.langfuse.com",
+          "default": "https://us.cloud.langfuse.com",
           "description": "URL da API"
         }
       }

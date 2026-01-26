@@ -20,14 +20,25 @@ export class PromptItem extends vscode.TreeItem {
         } else {
             this.iconPath = new vscode.ThemeIcon('git-commit');
             this.contextValue = 'prompt-item';
-            this.description = promptData.displayVersion; 
-            this.tooltip = `${promptData.kind === 'version' ? 'Versão' : 'Label'} ${promptData.displayVersion} • ${promptData.type || 'text'}`;
-            // Ao clicar, abre o painel de detalhes deste prompt
-            this.command = {
-                command: 'langfuseManager.openPrompt', 
-                title: 'Ver Prompt',
-                arguments: [promptData.name, { value: promptData.value, kind: promptData.kind }] 
-            };
+            
+            if (promptData && promptData.name) {
+                this.description = promptData.displayVersion; 
+                this.tooltip = `${promptData.kind === 'version' ? 'Versão' : 'Label'} ${promptData.displayVersion} • ${promptData.type || 'text'}`;
+                // Ao clicar, abre o painel de detalhes deste prompt
+                this.command = {
+                    command: 'langfuseManager.openPrompt', 
+                    title: 'Ver Prompt',
+                    arguments: [promptData.name, { value: promptData.value, kind: promptData.kind }] 
+                };
+            } else {
+                // Fallback seguro caso promptData seja inválido
+                this.description = 'Unknown';
+                this.tooltip = 'Dados do prompt inválidos';
+                this.command = { 
+                    command: '', 
+                    title: '' 
+                };
+            }
         }
     }
 }

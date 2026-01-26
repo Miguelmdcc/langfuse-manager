@@ -33,8 +33,13 @@ export async function activate(context: vscode.ExtensionContext) {
 
     // 5. Comando para abrir o visualizador de prompt na sidebar
     context.subscriptions.push(vscode.commands.registerCommand('langfuseManager.openPrompt', async (promptName: string, selection?: { value: string | number, kind: 'label' | 'version' }) => {
-        await vscode.commands.executeCommand('langfuse-prompt-details.focus');
-        detailsProvider.showPrompt(promptName, selection);
+        try {
+            await vscode.commands.executeCommand('langfuse-prompt-details.focus');
+            await detailsProvider.showPrompt(promptName, selection);
+        } catch (error) {
+            console.error('Failed to open prompt:', error);
+            vscode.window.showErrorMessage(`Failed to open prompt: ${error instanceof Error ? error.message : String(error)}`);
+        }
     }));
 }
 
