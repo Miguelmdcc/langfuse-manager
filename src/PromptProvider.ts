@@ -152,8 +152,12 @@ export class LangfusePromptsProvider implements vscode.TreeDataProvider<PromptIt
                 // Busca todos os prompts
                 const allPrompts = await this.fetchPrompts(pk, sk);
                 
-                // Extrai nomes únicos
-                const uniqueNames = Array.from(new Set(allPrompts.map((p: any) => p.name)));
+                // Extrai nomes únicos, filtrando nomes inválidos
+                const uniqueNames = Array.from(new Set(
+                    allPrompts
+                        .map((p: any) => p.name)
+                        .filter((n: any) => typeof n === 'string' && n.trim().length > 0)
+                ));
                 
                 if (uniqueNames.length === 0) {
                     logger.appendLine("Nenhum prompt encontrado na API.");
@@ -197,8 +201,13 @@ export class LangfusePromptsProvider implements vscode.TreeDataProvider<PromptIt
 
         logger.appendLine(`Fetching Prompts: ${url}`);
 
+        const REQUEST_TIMEOUT_MS = 10000;
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+
         try {
             const response = await fetch(url, {
+                signal: controller.signal,
                 headers: {
                     'Authorization': `Basic ${auth}`
                 }
@@ -217,8 +226,14 @@ export class LangfusePromptsProvider implements vscode.TreeDataProvider<PromptIt
             
             return Array.isArray(data) ? data : [data];
         } catch (e: any) {
+            if (e.name === 'AbortError') {
+                logger.appendLine(`Fetch Exception: Request timed out after ${REQUEST_TIMEOUT_MS}ms`);
+                throw new Error(`Request timed out after ${REQUEST_TIMEOUT_MS}ms`);
+            }
             logger.appendLine(`Fetch Exception: ${e.message}`);
             throw e;
+        } finally {
+            clearTimeout(timeoutId);
         }
     }
 }

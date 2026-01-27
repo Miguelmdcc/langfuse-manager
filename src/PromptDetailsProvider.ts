@@ -143,7 +143,10 @@ export class PromptDetailsProvider implements vscode.WebviewViewProvider {
                 }
                 
                 // Estratégia de Force Discovery com Verificação: Checa se versões anteriores existem na API
-                for (let v = currentVersion - 1; v >= 1; v--) {
+                const LOOKBACK_LIMIT = 100;
+                const lowerBound = Math.max(1, currentVersion - LOOKBACK_LIMIT);
+                
+                for (let v = currentVersion - 1; v >= lowerBound; v--) {
                     if (!versionsSet.has(v)) {
                          try {
                              // Tenta buscar a versão para confirmar existência
