@@ -1,40 +1,83 @@
 {
   "name": "langfuse-manager",
-  "displayName": "langfuse_manager",
-  "description": "Gerenciador de prompts langfuse",
+  "displayName": "Langfuse Manager",
+  "publisher": "Miguelmdcc",
+  "description": "Gerenciador de prompts local",
   "version": "0.0.1",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Miguelmdcc/langfuse-manager"
+  },
   "engines": {
-    "vscode": "^1.108.1"
+    "vscode": "^1.80.0"
   },
   "categories": [
     "Other"
   ],
-  "activationEvents": [],
+  "activationEvents": [
+    "onView:langfuse-prompts-list",
+    "onView:langfuse-prompt-details"
+  ],
   "main": "./out/extension.js",
   "contributes": {
-    "commands": [
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "langfuse-container",
+          "title": "Langfuse",
+          "icon": "$(comment-discussion)"
+        }
+      ]
+    },
+    "views": {
+      "langfuse-container": [
+        {
+          "id": "langfuse-prompts-list",
+          "name": "Meus Prompts"
+        },
+        {
+          "id": "langfuse-prompt-details",
+          "name": "Detalhes",
+          "type": "webview"
+        }
+      ]
+    },
+    "viewsWelcome": [
       {
-        "command": "langfuse-manager.helloWorld",
-        "title": "Hello World"
+        "view": "langfuse-prompts-list",
+        "contents": "Nenhuma chave configurada.\n[Configurar Langfuse](command:langfuseManager.configure)"
       }
-    ]
+    ],
+    "configuration": {
+      "title": "Langfuse Manager",
+      "properties": {
+        "langfuseManager.baseUrl": {
+          "type": "string",
+          "default": "https://us.cloud.langfuse.com",
+          "description": "URL da API"
+        }
+      }
+    }
   },
   "scripts": {
     "vscode:prepublish": "npm run compile",
     "compile": "tsc -p ./",
     "watch": "tsc -watch -p ./",
     "pretest": "npm run compile && npm run lint",
-    "lint": "eslint src",
-    "test": "vscode-test"
+    "lint": "eslint src --ext ts",
+    "test": "node ./out/test/runTest.js"
   },
   "devDependencies": {
-    "@types/vscode": "^1.108.1",
-    "@types/mocha": "^10.0.10",
-    "@types/node": "22.x",
-    "typescript-eslint": "^8.52.0",
-    "eslint": "^9.39.2",
-    "typescript": "^5.9.3",
-    "@vscode/test-cli": "^0.0.12",
-    "@vscode/test-electron": "^2.5.2"
+    "@types/vscode": "^1.80.0",
+    "@types/glob": "^8.1.0",
+    "@types/mocha": "^10.0.1",
+    "@types/node": "20.2.5",
+    "@typescript-eslint/eslint-plugin": "^5.59.8",
+    "@typescript-eslint/parser": "^5.59.8",
+    "eslint": "^8.41.0",
+    "glob": "^8.1.0",
+    "mocha": "^10.2.0",
+    "typescript": "^5.1.3",
+    "@vscode/test-electron": "^2.3.2"
   }
 }

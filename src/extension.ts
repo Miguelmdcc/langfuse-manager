@@ -1,26 +1,46 @@
-// The module 'vscode' contains the VS Code extensibility API
-// Import the module and reference it with the alias vscode in your code below
 import * as vscode from 'vscode';
+import { LangfusePromptsProvider } from './PromptProvider';
+import { SetupPanel } from './SetupPanel';
+import { PromptDetailsProvider } from './PromptDetailsProvider';
 
-// This method is called when your extension is activated
-// Your extension is activated the very first time the command is executed
-export function activate(context: vscode.ExtensionContext) {
+export async function activate(context: vscode.ExtensionContext) {
+    
+    // 1. Instancia o Provider da lista
+    const promptsProvider = new LangfusePromptsProvider(context.secrets);
+    context.subscriptions.push(vscode.window.registerTreeDataProvider(
+        'langfuse-prompts-list',
+        promptsProvider
+    ));    // 2. Instancia o Details Provider (Sidebar)
+    const detailsProvider = new PromptDetailsProvider(context.extensionUri, context.secrets);
+    context.subscriptions.push(
+        vscode.window.registerWebviewViewProvider(
+            PromptDetailsProvider.viewType,
+            detailsProvider
+        )
+    );
 
-	// Use the console to output diagnostic information (console.log) and errors (console.error)
-	// This line of code will only be executed once when your extension is activated
-	console.log('Congratulations, your extension "langfuse-manager" is now active!');
+    // 3. Comando para abrir a tela de configuração
+    context.subscriptions.push(
+        vscode.commands.registerCommand('langfuseManager.configure', () => {
+            SetupPanel.createOrShow(context.extensionUri, context.secrets);
+        })
+    );
 
-	// The command has been defined in the package.json file
-	// Now provide the implementation of the command with registerCommand
-	// The commandId parameter must match the command field in package.json
-	const disposable = vscode.commands.registerCommand('langfuse-manager.helloWorld', () => {
-		// The code you place here will be executed every time your command is executed
-		// Display a message box to the user
-		vscode.window.showInformationMessage('Hello World from langfuse_manager!');
-	});
+    // 4. Comando de Refresh
+    context.subscriptions.push(vscode.commands.registerCommand('langfuseManager.refreshEntry', () => {
+        promptsProvider.refresh();
+    }));
 
-	context.subscriptions.push(disposable);
+    // 5. Comando para abrir o visualizador de prompt na sidebar
+    context.subscriptions.push(vscode.commands.registerCommand('langfuseManager.openPrompt', async (promptName: string, selection?: { value: string | number, kind: 'label' | 'version' }) => {
+        try {
+            await vscode.commands.executeCommand('langfuse-prompt-details.focus');
+            await detailsProvider.showPrompt(promptName, selection);
+        } catch (error) {
+            console.error('Failed to open prompt:', error);
+            vscode.window.showErrorMessage(`Failed to open prompt: ${error instanceof Error ? error.message : String(error)}`);
+        }
+    }));
 }
 
-// This method is called when your extension is deactivated
 export function deactivate() {}
